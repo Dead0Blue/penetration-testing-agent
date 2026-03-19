@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  pentest-ai:
+    build: .
+    container_name: pentest-ai-agent
+    
+    # Environment variables
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4.1-mini}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - PYTHONUNBUFFERED=1
+    
+    # Volumes for persistent data
+    volumes:
+      - ./reports:/app/reports
+      - ./sessions:/app/sessions
+      - ./engagements:/app/engagements
+    
+    # Network configuration
+    network_mode: host
+    
+    # Keep container running (useful for exec'ing into it)
+    # Alternatively, use 'command: tail -f /dev/null' for idle mode
+    stdin_open: true
+    tty: true
+    
+    # Resource limits (adjust based on your VPS)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Optional: Web UI for viewing reports
+  # Uncomment if you want a simple web server for reports
+  # reports-server:
+  #   image: nginx:alpine
+  #   container_name: pentest-reports
+  #   ports:
+  #     - "8080:80"
+  #   volumes:
+  #     - ./reports:/usr/share/nginx/html/reports:ro
+  #     - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+  #   depends_on:
+  #     - pentest-ai
